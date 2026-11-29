@@ -11,6 +11,15 @@ The format is based on [Keep a Changelog], and this project adheres to
 [semantic versioning]: https://semver.org/spec/v2.0.0.html
 [bc]: https://github.com/dogmatiq/.github/blob/main/VERSIONING.md#changelogs
 
+## [Unreleased]
+
+### Removed
+
+- **[BC]** Removed the `protobuf/configpb` and `grpc/configgrpc` packages. Use
+  `configpb` in [`github.com/dogmatiq/protobuf`] instead. Its schema is in the
+  `dogma.config.v1alpha1` Protocol Buffers package and isn't wire-compatible
+  with the removed one. There's no replacement for `ConfigAPI`.
+
 ## [0.32.0] - 2026-11-13
 
 ### Added

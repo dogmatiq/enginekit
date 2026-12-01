@@ -11,14 +11,14 @@ The format is based on [Keep a Changelog], and this project adheres to
 [semantic versioning]: https://semver.org/spec/v2.0.0.html
 [bc]: https://github.com/dogmatiq/.github/blob/main/VERSIONING.md#changelogs
 [dogma adr-20]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0020-identifier-constraints.md
-[dogma adr-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-chosen-id-constraints.md
+[dogma adr-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-defined-id-constraints.md
 [dogma adr-40]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0040-identity-names-start-with-a-letter.md
 
 ## [Unreleased]
 
 ### Added
 
-- Added the `identifier` package, which validates application-chosen IDs.
+- Added the `identifier` package, which validates application-defined IDs.
   `ValidateInstanceID()` and `ValidateIdempotencyKey()` return an
   `InvalidInstanceIDError` or `InvalidIdempotencyKeyError` unless the ID is
   between 1 and 1024 bytes of valid UTF-8 with no NUL characters, as required

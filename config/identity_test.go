@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"strings"
 	"testing"
 
 	. "github.com/dogmatiq/enginekit/config"
@@ -23,7 +24,23 @@ func TestIdentity(t *testing.T) {
 				Name:  "valid with name containing non-ASCII characters",
 				Error: ``,
 				Component: &Identity{
-					Name: optional.Some("😀"),
+					Name: optional.Some("name😀"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "valid with name starting with a non-ASCII letter",
+				Error: ``,
+				Component: &Identity{
+					Name: optional.Some("名前"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "valid with name at the maximum length",
+				Error: ``,
+				Component: &Identity{
+					Name: optional.Some(strings.Repeat("n", 255)),
 					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
 				},
 			},
@@ -72,7 +89,7 @@ func TestIdentity(t *testing.T) {
 			},
 			{
 				Name:  "empty name",
-				Error: `identity:""/c79d01bb-b289-4e5d-b2fd-9779f33b3a19 is invalid: invalid name (""), expected a non-empty, printable UTF-8 string with no whitespace`,
+				Error: `identity:""/c79d01bb-b289-4e5d-b2fd-9779f33b3a19 is invalid: invalid name (""), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
 				Component: &Identity{
 					Name: optional.Some(""),
 					Key:  optional.Some(UnparsedUUID("c79d01bb-b289-4e5d-b2fd-9779f33b3a19")),
@@ -80,7 +97,7 @@ func TestIdentity(t *testing.T) {
 			},
 			{
 				Name:  "name containing spaces",
-				Error: `identity:"the name"/c405f1e2-b309-4a43-84bf-5a1f8e7656b8 is invalid: invalid name ("the name"), expected a non-empty, printable UTF-8 string with no whitespace`,
+				Error: `identity:"the name"/c405f1e2-b309-4a43-84bf-5a1f8e7656b8 is invalid: invalid name ("the name"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
 				Component: &Identity{
 					Name: optional.Some("the name"),
 					Key:  optional.Some(UnparsedUUID("c405f1e2-b309-4a43-84bf-5a1f8e7656b8")),
@@ -88,9 +105,49 @@ func TestIdentity(t *testing.T) {
 			},
 			{
 				Name:  "name containing non-printable characters",
-				Error: `identity:"name\n"/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("name\n"), expected a non-empty, printable UTF-8 string with no whitespace`,
+				Error: `identity:"name\n"/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("name\n"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
 				Component: &Identity{
 					Name: optional.Some("name\n"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "name exceeding the maximum length",
+				Error: `identity:` + strings.Repeat("n", 256) + `/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("` + strings.Repeat("n", 256) + `"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
+				Component: &Identity{
+					Name: optional.Some(strings.Repeat("n", 256)),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "name containing invalid UTF-8",
+				Error: `identity:"name\xff"/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("name\xff"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
+				Component: &Identity{
+					Name: optional.Some("name\xff"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "name starting with a digit",
+				Error: `identity:1name/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("1name"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
+				Component: &Identity{
+					Name: optional.Some("1name"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "name starting with a symbol",
+				Error: `identity:-name/79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name ("-name"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
+				Component: &Identity{
+					Name: optional.Some("-name"),
+					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
+				},
+			},
+			{
+				Name:  "name that is a relative path segment",
+				Error: `identity:../79f63053-1ca6-4537-974f-dd0121eb5195 is invalid: invalid name (".."), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
+				Component: &Identity{
+					Name: optional.Some(".."),
 					Key:  optional.Some(UnparsedUUID("79f63053-1ca6-4537-974f-dd0121eb5195")),
 				},
 			},
@@ -151,7 +208,7 @@ func TestIdentity(t *testing.T) {
 				String: `identity:"\b"/2da5eec5-374e-4716-b1c7-f24abd8df57f`,
 				Description: multiline(
 					`invalid identity "\b"/2da5eec5-374e-4716-b1c7-f24abd8df57f`,
-					`  - invalid name ("\b"), expected a non-empty, printable UTF-8 string with no whitespace`,
+					`  - invalid name ("\b"), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace`,
 				),
 				Component: &Identity{
 					Name: optional.Some("\b"),

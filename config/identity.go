@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/dogmatiq/enginekit/optional"
 )
@@ -62,7 +63,7 @@ func (i *Identity) validate(ctx *validateContext) {
 	validateComponent(ctx)
 
 	if n, ok := i.Name.TryGet(); ok {
-		if !isPrintable(n) {
+		if !isValidIdentityName(n) {
 			ctx.Invalid(InvalidIdentityNameError{n})
 		}
 	} else {
@@ -124,7 +125,7 @@ type InvalidIdentityNameError struct {
 }
 
 func (e InvalidIdentityNameError) Error() string {
-	return fmt.Sprintf("invalid name (%q), expected a non-empty, printable UTF-8 string with no whitespace", e.InvalidName)
+	return fmt.Sprintf("invalid name (%q), expected a printable UTF-8 string of 1 to 255 bytes, starting with a letter and with no whitespace", e.InvalidName)
 }
 
 // InvalidIdentityKeyError indicates that the "key" element of an [Identity]
@@ -137,10 +138,30 @@ func (e InvalidIdentityKeyError) Error() string {
 	return fmt.Sprintf("invalid key (%q), expected an RFC 4122/9562 UUID", e.InvalidKey)
 }
 
+// maxIdentityNameLength is the maximum length of an identity name, in bytes.
+const maxIdentityNameLength = 255
+
+// isValidIdentityName returns true if n meets Dogma's constraints on identity
+// names.
+//
+// A valid name is between 1 and 255 bytes of valid UTF-8, contains only
+// non-whitespace printable characters, and starts with a letter, as defined
+// by [unicode.IsLetter].
+//
+// See ADR-20 and ADR-40 in the Dogma repository.
+func isValidIdentityName(n string) bool {
+	if len(n) > maxIdentityNameLength || !isPrintable(n) {
+		return false
+	}
+
+	r, _ := utf8.DecodeRuneInString(n)
+	return unicode.IsLetter(r)
+}
+
 // isPrintable returns true if n is a non-empty string containing only
-// non-whitespace printable Unicode characters.
+// non-whitespace printable Unicode characters, encoded as valid UTF-8.
 func isPrintable(n string) bool {
-	if len(n) == 0 {
+	if len(n) == 0 || !utf8.ValidString(n) {
 		return false
 	}
 

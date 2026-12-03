@@ -28,11 +28,13 @@ func NameOf(m dogma.Message) Name {
 	return nameFromReflect(reflect.TypeOf(m))
 }
 
-// Unqualified returns n without the package that defines each type in it, such
-// as "OrderPlaced" for "github.com/example/shop.OrderPlaced".
+// Unqualified returns the name without any package paths, such as "OrderPlaced"
+// for "github.com/example/shop.OrderPlaced".
 //
-// It's the same for a pointer type, such as
-// "*github.com/example/shop.OrderPlaced", as for the type that it points to.
+// Type arguments are unqualified too, and a pointer type has the same name as
+// the type it points to. For example,
+// "*github.com/example/shop.Cart[*github.com/example/money.Price]" becomes
+// "Cart[Price]".
 func (n Name) Unqualified() string {
 	return strings.TrimPrefix(typename.Unqualified(string(n)), "*")
 }

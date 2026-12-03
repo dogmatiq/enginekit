@@ -2,6 +2,7 @@ package message
 
 import (
 	"reflect"
+	"strings"
 
 	"github.com/dogmatiq/dogma"
 	"github.com/dogmatiq/enginekit/internal/typename"
@@ -25,6 +26,13 @@ func NameFor[T dogma.Message]() Name {
 // [dogma.Deadline].
 func NameOf(m dogma.Message) Name {
 	return nameFromReflect(reflect.TypeOf(m))
+}
+
+// Unqualified returns the name without its package path or pointer asterisk.
+//
+// The type's generic type arguments are also shown in their unqualified form.
+func (n Name) Unqualified() string {
+	return strings.TrimPrefix(typename.Unqualified(string(n)), "*")
 }
 
 func nameFromReflect(r reflect.Type) Name {

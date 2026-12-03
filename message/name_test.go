@@ -46,6 +46,11 @@ func TestName_unqualified(t *testing.T) {
 			Input: NameFor[*CommandStub[TypeA]](),
 			Want:  "CommandStub[TypeA]",
 		},
+		{
+			Name:  "generic type with a type argument from another package",
+			Input: "*github.com/example/foo.Blah[*github.com/example/spam.X]",
+			Want:  "Blah[X]",
+		},
 	}
 
 	for _, c := range cases {

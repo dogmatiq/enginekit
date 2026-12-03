@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog], and this project adheres to
   by [Dogma ADR-39].
 - Added `message.Name.Unqualified()`, which returns the name without its package
   path or pointer asterisk.
+- Added the `config/protoconfig` package. Its `FromApplication()` function
+  returns the `configpb.Application` that describes an application's
+  configuration.
 
 ### Changed
 

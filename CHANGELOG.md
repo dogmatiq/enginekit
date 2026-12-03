@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Changed
 
+- Updated to [`github.com/dogmatiq/protobuf`] v0.17.0.
 - **[BC]** Validation of a `config.Identity` now reports an
   `InvalidIdentityNameError` if the name doesn't start with a letter, as
   defined by `unicode.IsLetter()`, as required by [Dogma ADR-40]. It also

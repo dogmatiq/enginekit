@@ -119,25 +119,17 @@ func fromHandler(h config.Handler) *configpb.Handler {
 // concurrencyPreferenceOf returns the concurrency preference of h. Only
 // integration and projection handlers have one.
 func concurrencyPreferenceOf(h config.Handler) configpb.ConcurrencyPreference {
-	return config.MapByHandlerTypeOf(
-		h,
-		func(*config.Aggregate) configpb.ConcurrencyPreference {
-			return configpb.ConcurrencyPreference_CONCURRENCY_PREFERENCE_UNSPECIFIED
-		},
-		func(*config.Process) configpb.ConcurrencyPreference {
-			return configpb.ConcurrencyPreference_CONCURRENCY_PREFERENCE_UNSPECIFIED
-		},
-		func(h *config.Integration) configpb.ConcurrencyPreference {
-			return fromDogma(h.ConcurrencyPreference())
-		},
-		func(h *config.Projection) configpb.ConcurrencyPreference {
-			return fromDogma(h.ConcurrencyPreference())
-		},
-	)
-}
+	var p dogma.ConcurrencyPreference
 
-// fromDogma returns the [configpb.ConcurrencyPreference] for p.
-func fromDogma(p dogma.ConcurrencyPreference) configpb.ConcurrencyPreference {
+	switch h := h.(type) {
+	case *config.Integration:
+		p = h.ConcurrencyPreference()
+	case *config.Projection:
+		p = h.ConcurrencyPreference()
+	default:
+		return configpb.ConcurrencyPreference_CONCURRENCY_PREFERENCE_UNSPECIFIED
+	}
+
 	switch p {
 	case dogma.MaximizeConcurrency:
 		return configpb.ConcurrencyPreference_CONCURRENCY_PREFERENCE_MAXIMIZE

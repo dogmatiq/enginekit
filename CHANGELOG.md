@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 [dogma adr-39]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0039-application-defined-id-constraints.md
 [dogma adr-40]: https://github.com/dogmatiq/dogma/blob/main/docs/adr/0040-identity-names-start-with-a-letter.md
 
-## [Unreleased]
+## [0.33.0] - 2026-12-04
 
 ### Added
 
@@ -873,6 +873,7 @@ which itself includes a large numbers of breaking changes.
 [0.30.0]: https://github.com/dogmatiq/enginekit/releases/tag/v0.30.0
 [0.31.0]: https://github.com/dogmatiq/enginekit/releases/tag/v0.31.0
 [0.32.0]: https://github.com/dogmatiq/enginekit/releases/tag/v0.32.0
+[0.33.0]: https://github.com/dogmatiq/enginekit/releases/tag/v0.33.0
 
 <!-- version template
 ## [0.0.1] - YYYY-MM-DD

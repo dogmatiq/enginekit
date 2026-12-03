@@ -2,6 +2,7 @@ package message
 
 import (
 	"reflect"
+	"strings"
 
 	"github.com/dogmatiq/dogma"
 	"github.com/dogmatiq/enginekit/internal/typename"
@@ -25,6 +26,15 @@ func NameFor[T dogma.Message]() Name {
 // [dogma.Deadline].
 func NameOf(m dogma.Message) Name {
 	return nameFromReflect(reflect.TypeOf(m))
+}
+
+// Unqualified returns n without the package that defines each type in it, such
+// as "OrderPlaced" for "github.com/example/shop.OrderPlaced".
+//
+// It's the same for a pointer type, such as
+// "*github.com/example/shop.OrderPlaced", as for the type that it points to.
+func (n Name) Unqualified() string {
+	return strings.TrimPrefix(typename.Unqualified(string(n)), "*")
 }
 
 func nameFromReflect(r reflect.Type) Name {

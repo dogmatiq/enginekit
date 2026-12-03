@@ -24,3 +24,37 @@ func TestNameOf(t *testing.T) {
 		t.Fatalf("unexpected name: got %q, want %q", got, want)
 	}
 }
+
+func TestName_unqualified(t *testing.T) {
+	cases := []struct {
+		Name  string
+		Input Name
+		Want  string
+	}{
+		{
+			Name:  "type",
+			Input: "github.com/example/shop.OrderPlaced",
+			Want:  "OrderPlaced",
+		},
+		{
+			Name:  "pointer type",
+			Input: "*github.com/example/shop.OrderPlaced",
+			Want:  "OrderPlaced",
+		},
+		{
+			Name:  "generic type",
+			Input: NameFor[*CommandStub[TypeA]](),
+			Want:  "CommandStub[TypeA]",
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			got := c.Input.Unqualified()
+
+			if got != c.Want {
+				t.Fatalf("unexpected unqualified name: got %q, want %q", got, c.Want)
+			}
+		})
+	}
+}

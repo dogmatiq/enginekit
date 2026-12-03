@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog], and this project adheres to
   `InvalidInstanceIDError` or `InvalidIdempotencyKeyError` unless the ID is
   between 1 and 1024 bytes of valid UTF-8 with no NUL characters, as required
   by [Dogma ADR-39].
+- Added `message.Name.Unqualified()`, which returns the name without the package
+  that defines each type in it, such as `OrderPlaced`.
 
 ### Changed
 

@@ -8,10 +8,10 @@ require (
 	github.com/dogmatiq/protobuf v0.17.0
 	github.com/dogmatiq/spruce v0.2.4
 	github.com/google/go-cmp v0.7.0
-	go.opentelemetry.io/otel v1.47.0
-	go.opentelemetry.io/otel/log v1.47.0
-	go.opentelemetry.io/otel/metric v1.47.0
-	go.opentelemetry.io/otel/trace v1.47.0
+	go.opentelemetry.io/otel v1.48.0
+	go.opentelemetry.io/otel/log v1.48.0
+	go.opentelemetry.io/otel/metric v1.48.0
+	go.opentelemetry.io/otel/trace v1.48.0
 	golang.org/x/exp v0.0.0-20251125195548-87e1e737ad39
 	google.golang.org/protobuf v1.36.12
 	pgregory.net/rapid v1.3.0
